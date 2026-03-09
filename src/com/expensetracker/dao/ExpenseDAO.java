@@ -9,7 +9,9 @@ import java.sql.PreparedStatement;
 public class ExpenseDAO {
     public void categoryReport() {
 
-        String sql = "SELECT category_id, SUM(amount) AS total FROM expenses GROUP BY category_id";
+        String sql = "SELECT c.category_name, SUM(e.amount) AS total " +
+                "FROM expenses e JOIN categories c ON e.category_id = c.category_id " +
+                "GROUP BY c.category_name";
 
         try {
 
@@ -18,12 +20,12 @@ public class ExpenseDAO {
 
             ResultSet rs = ps.executeQuery();
 
-            System.out.println("\n---- Category Report ----");
+            System.out.println("\n---- Category Wise Expense Report ----");
 
             while(rs.next()) {
 
                 System.out.println(
-                        "Category ID: " + rs.getInt("category_id") +
+                        "Category: " + rs.getString("category_name") +
                                 " | Total: " + rs.getDouble("total")
                 );
 
@@ -78,9 +80,32 @@ public class ExpenseDAO {
             e.printStackTrace();
         }
     }
+    public double getTotalExpenses() {
+
+        String sql = "SELECT SUM(amount) AS total FROM expenses";
+        double total = 0;
+
+        try {
+
+            Connection conn = DBConnection.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+
+            ResultSet rs = ps.executeQuery();
+
+            if(rs.next()) {
+                total = rs.getDouble("total");
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return total;
+    }
     public void viewAllExpenses() {
 
-        String sql = "SELECT * FROM expenses";
+        String sql = "SELECT e.expense_id, c.category_name, e.amount, e.description, e.expense_date " +
+                "FROM expenses e JOIN categories c ON e.category_id = c.category_id";
 
         try {
 
@@ -95,8 +120,7 @@ public class ExpenseDAO {
 
                 System.out.println(
                         "ID: " + rs.getInt("expense_id") +
-                                " | User: " + rs.getInt("user_id") +
-                                " | Category: " + rs.getInt("category_id") +
+                                " | Category: " + rs.getString("category_name") +
                                 " | Amount: " + rs.getDouble("amount") +
                                 " | Desc: " + rs.getString("description") +
                                 " | Date: " + rs.getDate("expense_date")
@@ -108,7 +132,6 @@ public class ExpenseDAO {
             e.printStackTrace();
         }
     }
-
     public void addExpense(Expense expense) {
 
         String sql = "INSERT INTO expenses(user_id, category_id, amount, description, expense_date) VALUES(?,?,?,?,?)";

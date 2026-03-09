@@ -21,7 +21,8 @@ public class Main {
             System.out.println("3. Delete Expense");
             System.out.println("4. Monthly Total");
             System.out.println("5. Category Report");
-            System.out.println("6. Exit");
+            System.out.println("6. Check Budget");
+            System.out.println("7. Exit");
             System.out.println("Enter choice: ");
 
             int choice = sc.nextInt();
@@ -68,6 +69,22 @@ public class Main {
                 dao.categoryReport();
             }
             else if(choice == 6){
+
+                System.out.print("Enter your monthly budget: ");
+                double budget = sc.nextDouble();
+
+                double total = dao.getTotalExpenses();
+
+                System.out.println("Total Expenses: " + total);
+
+                if(total > budget){
+                    System.out.println("⚠ Warning: Budget Exceeded!");
+                } else {
+                    System.out.println("You are within your budget.");
+                }
+
+            }
+            else if(choice == 7){
                 System.out.println("Exiting...");
                 break;
             }
